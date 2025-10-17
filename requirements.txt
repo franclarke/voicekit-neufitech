@@ -1,0 +1,40 @@
+# Core ML
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# OpenVoice V2
+# Note: OpenVoice V2 should be installed from GitHub repo
+# git+https://github.com/myshell-ai/OpenVoice.git
+
+# Audio processing
+librosa>=0.10.0
+soundfile>=0.12.0
+webrtcvad>=2.0.10
+pyloudnorm>=0.1.0
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Denoising (conditional)
+noisereduce>=3.0.0
+
+# CLI
+typer>=0.9.0
+rich>=13.0.0
+
+# API (Phase 2)
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# Configuration
+PyYAML>=6.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+
+# Development dependencies
+pytest>=7.4.0
+pytest-cov>=4.1.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.5.0

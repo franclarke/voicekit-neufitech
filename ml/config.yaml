@@ -1,0 +1,100 @@
+# VoiceKit Configuration File
+# Central configuration for audio processing, voice cloning, and synthesis
+
+# Model configuration
+model:
+  device: "cuda"  # "cuda" or "cpu" - automatic fallback to CPU if CUDA unavailable
+
+# Paths configuration
+paths:
+  checkpoints_dir: "./checkpoints_v2"
+  voices_dir: "./data/voices"
+  audios_raw_dir: "./data/audios_raw"
+  audios_synthesized_dir: "./data/audios_synthesized"
+  packs_dir: "./data/packs"
+  se_extractor_model: "checkpoints_v2/base_speakers/ses"  # For SE extraction
+
+# Audio processing configuration
+audio:
+  sample_rate: 24000  # OpenVoice V2 standard sample rate
+  target_lufs: -23.0  # EBU R128 standard loudness target
+  min_snr_db: 15.0    # Minimum acceptable SNR (Signal-to-Noise Ratio)
+  vad_aggressiveness: 2  # Voice Activity Detection aggressiveness (0-3, 2=balanced)
+
+# Enrollment configuration
+enrollment:
+  min_duration_s: 30.0   # Minimum total audio duration (before VAD)
+  max_duration_s: 600.0  # Maximum audio duration (10 minutes, prevent abuse)
+  min_voiced_duration_s: 20.0  # Minimum voice content after VAD
+
+# Preprocessing configuration
+preprocessing:
+  # Denoising settings
+  denoise_enabled: true
+  denoise_prop_decrease: 0.5  # Base noise reduction strength (0.0-1.0)
+
+  # SNR estimation method
+  use_wada_snr: false  # Use WADA method (more accurate) vs energy-based (faster)
+
+  # Embedding extraction (Phase 3 - Advanced)
+  embedding_extraction:
+    use_preemphasis: true      # Apply pre-emphasis filter before extraction
+    preemphasis_coef: 0.97     # Pre-emphasis coefficient (0.95-0.97 for speech)
+    chunk_duration: 15.0       # Chunk size for long audio (seconds)
+    chunk_overlap: 2.0         # Overlap between chunks (seconds)
+    min_chunk_snr: 10.0        # Minimum SNR for accepting chunks
+
+# Synthesis configuration
+synthesis:
+  enable_watermark: false  # Audio watermarking (may slightly reduce quality)
+  tau: 0.5                # Default tone conversion strength (0.3-0.7, higher=stronger cloning)
+  max_text_length: 3000   # Maximum characters per synthesis request
+  default_speed: 1.0      # Default speech rate multiplier (0.5-2.0)
+  chunk_size_ms: 50       # For streaming synthesis (Phase 2+)
+
+# Language mapping (ISO codes to MeloTTS codes)
+languages:
+  supported:
+    - code: "es-AR"
+      melo_code: "ES"
+      name: "Spanish (Argentine)"
+      default: true
+    - code: "es"
+      melo_code: "ES"
+      name: "Spanish (Generic)"
+    - code: "en-US"
+      melo_code: "EN"
+      name: "English (US)"
+    - code: "en"
+      melo_code: "EN"
+      name: "English (Generic)"
+    - code: "fr"
+      melo_code: "FR"
+      name: "French"
+    - code: "zh"
+      melo_code: "ZH"
+      name: "Chinese"
+    - code: "jp"
+      melo_code: "JP"
+      name: "Japanese"
+    - code: "kr"
+      melo_code: "KR"
+      name: "Korean"
+
+# Logging configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "voicekit.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Quality thresholds (for validation and reporting)
+quality:
+  min_embedding_similarity: 0.80  # Minimum cosine similarity for validation
+  target_mos: 3.5                 # Target Mean Opinion Score
+  min_embedding_dimension: 256    # Expected embedding dimension
+
+# Performance settings (Phase 2+)
+performance:
+  max_concurrent_syntheses: 4     # Max parallel synthesis jobs
+  cache_embeddings: true          # Cache source speaker embeddings
+  lazy_load_models: true          # Load models only when needed

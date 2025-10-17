@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceKit CLI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        header h1 {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 4px;
+            padding: 32px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .card h2 {
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            font-size: 1.1em;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #1a1a1a;
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.5;
+        }
+
+        .file-upload {
+            border: 2px dashed #d0d0d0;
+            border-radius: 4px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+
+        .file-upload:hover {
+            background: #f5f5f5;
+            border-color: #a0a0a0;
+        }
+
+        .file-upload.dragover {
+            background: #f0f0f0;
+            border-color: #1a1a1a;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .file-upload p:first-of-type {
+            color: #1a1a1a;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .file-name {
+            margin-top: 12px;
+            font-weight: 500;
+            color: #1a1a1a;
+            font-size: 0.9em;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #000;
+        }
+
+        button:active {
+            background: #333;
+        }
+
+        button:disabled {
+            background: #d0d0d0;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .voice-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .voice-item {
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .voice-item:hover {
+            border-color: #1a1a1a;
+            background: #fafafa;
+        }
+
+        .voice-item.selected {
+            border-color: #1a1a1a;
+            background: #f5f5f5;
+        }
+
+        .voice-item h3 {
+            color: #1a1a1a;
+            margin-bottom: 6px;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .voice-item p {
+            color: #666;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .quality-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: 500;
+            margin-top: 6px;
+            border: 1px solid;
+        }
+
+        .quality-high {
+            background: #f0f9f0;
+            color: #2d7a2d;
+            border-color: #c8e6c8;
+        }
+
+        .quality-medium {
+            background: #fff8ed;
+            color: #b85c00;
+            border-color: #ffe4c4;
+        }
+
+        .quality-low {
+            background: #fff0f0;
+            color: #c62828;
+            border-color: #ffc4c4;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .spinner {
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #1a1a1a;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            line-height: 1.5;
+            border: 1px solid;
+        }
+
+        .alert-success {
+            background: #f0f9f0;
+            color: #2d7a2d;
+            border-color: #c8e6c8;
+        }
+
+        .alert-error {
+            background: #fff0f0;
+            color: #c62828;
+            border-color: #ffc4c4;
+        }
+
+        .alert-warning {
+            background: #fff8ed;
+            color: #b85c00;
+            border-color: #ffe4c4;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .speed-control input[type="range"] {
+            flex: 1;
+        }
+
+        .speed-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: 500;
+            color: #1a1a1a;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-grid">
+            <!-- Enrollment Section -->
+            <div class="card">
+                <h2>Enrollar Voz</h2>
+                <div id="enrollmentAlert"></div>
+
+                <div class="form-group">
+                    <label>Audio de Referencia (mínimo 30s)</label>
+                    <div class="file-upload" id="fileUpload">
+                        <input type="file" id="audioFile" accept="audio/*">
+                        <p>Arrastra tu archivo aquí o haz clic para seleccionar</p>
+                        <p>Formatos: WAV, MP3, FLAC</p>
+                        <div class="file-name" id="fileName"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceName">Nombre de la Voz</label>
+                    <input type="text" id="voiceName" placeholder="Ej: Mi Voz, Juan, María">
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceLanguage">Idioma</label>
+                    <select id="voiceLanguage">
+                        <option value="es-AR">Español (Argentina)</option>
+                        <option value="es">Español</option>
+                        <option value="en-US">English (US)</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <button id="enrollBtn" onclick="enrollVoice()">Enrollar Voz</button>
+            </div>
+
+            <!-- Voice List Section -->
+            <div class="card">
+                <h2>Voces Enrolladas</h2>
+                <div id="voiceListAlert"></div>
+                <div class="voice-list" id="voiceList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Cargando voces...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Synthesis Section -->
+        <div class="card">
+            <h2>Sintetizar Voz</h2>
+            <div id="synthesisAlert"></div>
+
+            <div class="form-group">
+                <label for="synthesisText">Texto a Sintetizar</label>
+                <textarea id="synthesisText" placeholder="Escribe el texto que quieres convertir a voz...">Hola, este es un ejemplo de síntesis de voz personalizada usando VoiceKit.</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Velocidad: <span class="speed-value" id="speedValue">1.0x</span></label>
+                <div class="speed-control">
+                    <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0"
+                           oninput="document.getElementById('speedValue').textContent = this.value + 'x'">
+                </div>
+            </div>
+
+            <button id="synthesizeBtn" onclick="synthesizeSpeech()" disabled>
+                Selecciona una voz primero
+            </button>
+
+            <div id="audioPlayerContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+        let selectedVoiceId = null;
+
+        // File upload handling
+        const fileUpload = document.getElementById('fileUpload');
+        const audioFileInput = document.getElementById('audioFile');
+        const fileName = document.getElementById('fileName');
+
+        fileUpload.addEventListener('click', () => audioFileInput.click());
+
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                audioFileInput.files = files;
+                fileName.textContent = files[0].name;
+            }
+        });
+
+        audioFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileName.textContent = e.target.files[0].name;
+            }
+        });
+
+        // Load voices on page load
+        document.addEventListener('DOMContentLoaded', loadVoices);
+
+        async function loadVoices() {
+            try {
+                const response = await fetch(`${API_BASE}/voices`);
+                const voices = await response.json();
+
+                const voiceList = document.getElementById('voiceList');
+
+                if (voices.length === 0) {
+                    voiceList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No hay voces enrolladas todavía</p>';
+                    return;
+                }
+
+                voiceList.innerHTML = voices.map(voice => {
+                    const qualityClass = voice.quality_score >= 7 ? 'quality-high' :
+                                       voice.quality_score >= 5 ? 'quality-medium' : 'quality-low';
+                    const qualityText = voice.quality_score >= 7 ? 'Alta' :
+                                      voice.quality_score >= 5 ? 'Media' : 'Baja';
+
+                    return `
+                        <div class="voice-item" onclick="selectVoice('${voice.voice_id}', '${voice.name}')">
+                            <h3>${voice.name}</h3>
+                            <p>Idioma: ${voice.language} | Duración: ${voice.duration_s.toFixed(1)}s</p>
+                            <span class="quality-badge ${qualityClass}">Calidad: ${qualityText} (${voice.quality_score.toFixed(1)}/10)</span>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                showAlert('voiceListAlert', 'Error al cargar voces: ' + error.message, 'error');
+            }
+        }
+
+        function selectVoice(voiceId, voiceName) {
+            selectedVoiceId = voiceId;
+
+            // Update UI
+            document.querySelectorAll('.voice-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.closest('.voice-item').classList.add('selected');
+
+            // Enable synthesis button
+            const synthesizeBtn = document.getElementById('synthesizeBtn');
+            synthesizeBtn.disabled = false;
+            synthesizeBtn.textContent = `Sintetizar con "${voiceName}"`;
+        }
+
+        async function enrollVoice() {
+            const audioFile = document.getElementById('audioFile').files[0];
+            const voiceName = document.getElementById('voiceName').value.trim();
+            const language = document.getElementById('voiceLanguage').value;
+
+            if (!audioFile) {
+                showAlert('enrollmentAlert', 'Por favor selecciona un archivo de audio', 'error');
+                return;
+            }
+
+            if (!voiceName) {
+                showAlert('enrollmentAlert', 'Por favor ingresa un nombre para la voz', 'error');
+                return;
+            }
+
+            const enrollBtn = document.getElementById('enrollBtn');
+            enrollBtn.disabled = true;
+            enrollBtn.textContent = 'Procesando...';
+            showAlert('enrollmentAlert', 'Procesando audio... Esto puede tomar unos segundos.', 'warning');
+
+            try {
+                const formData = new FormData();
+                formData.append('audio', audioFile);
+                formData.append('name', voiceName);
+                formData.append('language', language);
+
+                const response = await fetch(`${API_BASE}/voices/enroll`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error en el enrollment');
+                }
+
+                const result = await response.json();
+
+                let message = `Voz "${result.name}" enrollada exitosamente<br>`;
+                message += `Calidad: ${result.quality_score.toFixed(1)}/10 | SNR: ${result.snr_db.toFixed(1)} dB`;
+
+                if (result.warnings && result.warnings.length > 0) {
+                    message += '<br>Advertencias: ' + result.warnings.join(', ');
+                }
+
+                showAlert('enrollmentAlert', message, 'success');
+
+                // Reset form
+                document.getElementById('audioFile').value = '';
+                document.getElementById('voiceName').value = '';
+                fileName.textContent = '';
+
+                // Reload voices
+                await loadVoices();
+
+            } catch (error) {
+                showAlert('enrollmentAlert', 'Error: ' + error.message, 'error');
+            } finally {
+                enrollBtn.disabled = false;
+                enrollBtn.textContent = 'Enrollar Voz';
+            }
+        }
+
+        async function synthesizeSpeech() {
+            if (!selectedVoiceId) {
+                showAlert('synthesisAlert', 'Por favor selecciona una voz primero', 'error');
+                return;
+            }
+
+            const text = document.getElementById('synthesisText').value.trim();
+            const speed = parseFloat(document.getElementById('speedSlider').value);
+
+            if (!text) {
+                showAlert('synthesisAlert', 'Por favor ingresa el texto a sintetizar', 'error');
+                return;
+            }
+
+            const synthesizeBtn = document.getElementById('synthesizeBtn');
+            synthesizeBtn.disabled = true;
+            synthesizeBtn.textContent = 'Sintetizando...';
+            showAlert('synthesisAlert', 'Generando audio... Esto puede tomar unos segundos.', 'warning');
+
+            try {
+                const response = await fetch(`${API_BASE}/voices/synthesize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        voice_id: selectedVoiceId,
+                        text: text,
+                        speed: speed
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error en la síntesis');
+                }
+
+                // Get audio blob
+                const audioBlob = await response.blob();
+                const audioUrl = URL.createObjectURL(audioBlob);
+
+                // Display audio player
+                const playerContainer = document.getElementById('audioPlayerContainer');
+                playerContainer.innerHTML = `
+                    <audio class="audio-player" controls autoplay>
+                        <source src="${audioUrl}" type="audio/wav">
+                        Tu navegador no soporta el elemento de audio.
+                    </audio>
+                `;
+
+                showAlert('synthesisAlert', 'Audio sintetizado exitosamente', 'success');
+
+            } catch (error) {
+                showAlert('synthesisAlert', 'Error: ' + error.message, 'error');
+            } finally {
+                synthesizeBtn.disabled = false;
+                const voiceName = document.querySelector('.voice-item.selected h3')?.textContent || 'esta voz';
+                synthesizeBtn.textContent = `Sintetizar con "${voiceName}"`;
+            }
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertElement = document.getElementById(elementId);
+            alertElement.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+
+            // Auto-hide success/warning alerts after 5 seconds
+            if (type === 'success' || type === 'warning') {
+                setTimeout(() => {
+                    alertElement.innerHTML = '';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

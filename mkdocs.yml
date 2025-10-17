@@ -1,0 +1,151 @@
+# VoiceKit Documentation - MkDocs Configuration
+
+site_name: VoiceKit-NeuFiTech
+site_description: Sistema de síntesis de voz personalizada para AAC basado en OpenVoice V2
+site_author: VoiceKit Team
+site_url: https://{{GITHUB_USERNAME}}.github.io/voicekit
+
+# Repository
+repo_name: voicekit-neufitech
+repo_url: https://github.com/{{GITHUB_USERNAME}}/voicekit
+edit_uri: edit/main/docs/
+
+# Copyright
+copyright: Copyright &copy; 2025 VoiceKit Project
+
+# Theme
+theme:
+  name: material
+  language: es
+  palette:
+    # Light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+    - content.code.copy
+    - content.code.annotate
+
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/microphone
+
+# Plugins
+plugins:
+  - search:
+      lang: es
+  - minify:
+      minify_html: true
+
+# Extensions
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - admonition
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+# Navigation
+nav:
+  - Inicio:
+    - Bienvenida: index.md
+    - README Principal: ../README.md
+
+  - Guías de Usuario:
+    - Getting Started: getting-started.md
+    - Uso de API: api-usage.md
+    - Configuración: configuration.md
+    - Audio y Voces: audio-and-voices.md
+    - Optimización: OPTIMIZACION.md
+
+  - Documentación Técnica:
+    - Arquitectura: architecture.md
+    - Referencia de Módulos: modules-reference.md
+    - Especificación Completa: summary.md
+    - Estado del Proyecto: PROJECT_DOCUMENTATION.md
+
+  - Roadmap y Decisiones:
+    - Roadmap Detallado: roadmap.md
+    - Próximos Pasos: NEXT_STEPS.md
+    - ADRs:
+      - Índice ADRs: adr/README.md
+      - ADR-0001 OpenVoice V2: adr/0001-openvoice-v2-selection.md
+      - ADR-0002 Zero-shot First: adr/0002-zero-shot-first.md
+
+  - API Reference:
+    - Guía de API Web: README_API.md
+
+# Extra CSS
+extra_css:
+  - stylesheets/extra.css
+
+# Extra JavaScript
+extra_js:
+  - javascripts/extra.js
+
+# Extra
+extra:
+  version:
+    provider: mike
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/{{GITHUB_USERNAME}}/voicekit
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/voicekit/
+
+  analytics:
+    provider: google
+    property: {{GOOGLE_ANALYTICS_ID}}
+    feedback:
+      title: ¿Fue útil esta página?
+      ratings:
+        - icon: material/emoticon-happy-outline
+          name: Esta página fue útil
+          data: 1
+          note: >-
+            ¡Gracias por tu feedback!
+        - icon: material/emoticon-sad-outline
+          name: Esta página podría mejorar
+          data: 0
+          note: >-
+            Gracias por tu feedback. Ayúdanos a mejorar esta página
+            <a href="https://github.com/{{GITHUB_USERNAME}}/voicekit/issues/new?title=[Feedback]+{title}+-+{url}" target="_blank">creando un issue</a>.
