@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VoiceKit CLI</title>
+    <title>VoiceKit - Chatterbox TTS</title>
     <style>
         * {
             margin: 0;
@@ -30,17 +30,29 @@
         }
 
         header h1 {
-            font-size: 2em;
+            font-size: 2.2em;
             font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
             color: #1a1a1a;
             letter-spacing: -0.5px;
         }
 
-        header p {
-            font-size: 0.95em;
+        header .subtitle {
+            font-size: 1em;
             color: #666;
             font-weight: 400;
+            margin-bottom: 8px;
+        }
+
+        header .tech-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            margin-top: 8px;
         }
 
         .main-grid {
@@ -228,6 +240,28 @@
             border: 1px solid;
         }
 
+        .provider-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: 600;
+            margin-left: 6px;
+            text-transform: uppercase;
+        }
+
+        .provider-standard {
+            background: #E3F2FD;
+            color: #1976D2;
+            border: 1px solid #90CAF9;
+        }
+
+        .provider-faster {
+            background: #FFF3E0;
+            color: #F57C00;
+            border: 1px solid #FFB74D;
+        }
+
         .quality-high {
             background: #f0f9f0;
             color: #2d7a2d;
@@ -321,6 +355,7 @@
 </head>
 <body>
     <div class="container">
+    
         <div class="main-grid">
             <!-- Enrollment Section -->
             <div class="card">
@@ -350,6 +385,34 @@
                         <option value="en-US">English (US)</option>
                         <option value="en">English</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceProvider">Modelo TTS</label>
+                    <select id="voiceProvider">
+                        <option value="chatterbox">🔷 Chatterbox Standard</option>
+                        <option value="chatterbox-faster">⚡ Chatterbox Faster (CUDA)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Parámetros Avanzados (Opcional)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+                        <div>
+                            <label for="cfgWeight" style="font-size: 0.85em; margin-bottom: 4px;">CFG Weight: <span id="cfgWeightValue">0.5</span></label>
+                            <input type="range" id="cfgWeight" min="0" max="1" step="0.1" value="0.5"
+                                   oninput="document.getElementById('cfgWeightValue').textContent = this.value">
+                        </div>
+                        <div>
+                            <label for="exaggeration" style="font-size: 0.85em; margin-bottom: 4px;">Exaggeration: <span id="exaggerationValue">0.5</span></label>
+                            <input type="range" id="exaggeration" min="0" max="1" step="0.1" value="0.5"
+                                   oninput="document.getElementById('exaggerationValue').textContent = this.value">
+                        </div>
+                    </div>
+                    <p style="font-size: 0.75em; color: #888; margin-top: 6px;">
+                        <strong>CFG Weight</strong>: Control de guía (mayor = más fiel al prompt)<br>
+                        <strong>Exaggeration</strong>: Intensidad de características de voz
+                    </p>
                 </div>
 
                 <button id="enrollBtn" onclick="enrollVoice()">Enrollar Voz</button>
@@ -386,6 +449,22 @@
                 </div>
             </div>
 
+            <div class="form-group">
+                <label>Parámetros de Síntesis</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+                    <div>
+                        <label for="synthCfgWeight" style="font-size: 0.85em; margin-bottom: 4px;">CFG Weight: <span id="synthCfgWeightValue">0.5</span></label>
+                        <input type="range" id="synthCfgWeight" min="0" max="1" step="0.1" value="0.5"
+                               oninput="document.getElementById('synthCfgWeightValue').textContent = this.value">
+                    </div>
+                    <div>
+                        <label for="synthExaggeration" style="font-size: 0.85em; margin-bottom: 4px;">Exaggeration: <span id="synthExaggerationValue">0.5</span></label>
+                        <input type="range" id="synthExaggeration" min="0" max="1" step="0.1" value="0.5"
+                               oninput="document.getElementById('synthExaggerationValue').textContent = this.value">
+                    </div>
+                </div>
+            </div>
+
             <button id="synthesizeBtn" onclick="synthesizeSpeech()" disabled>
                 Selecciona una voz primero
             </button>
@@ -397,6 +476,7 @@
     <script>
         const API_BASE = '/api/v1';
         let selectedVoiceId = null;
+        let selectedVoiceProvider = null;
 
         // File upload handling
         const fileUpload = document.getElementById('fileUpload');
@@ -450,10 +530,17 @@
                                        voice.quality_score >= 5 ? 'quality-medium' : 'quality-low';
                     const qualityText = voice.quality_score >= 7 ? 'Alta' :
                                       voice.quality_score >= 5 ? 'Media' : 'Baja';
+                    
+                    const providerName = voice.provider === 'chatterbox-faster' ? 'Faster' : 'Standard';
+                    const providerClass = voice.provider === 'chatterbox-faster' ? 'provider-faster' : 'provider-standard';
+                    const providerIcon = voice.provider === 'chatterbox-faster' ? '⚡' : '🔷';
 
                     return `
-                        <div class="voice-item" onclick="selectVoice('${voice.voice_id}', '${voice.name}')">
-                            <h3>${voice.name}</h3>
+                        <div class="voice-item" onclick="selectVoice('${voice.voice_id}', '${voice.name}', '${voice.provider}')">
+                            <h3>
+                                ${voice.name}
+                                <span class="provider-badge ${providerClass}">${providerIcon} ${providerName}</span>
+                            </h3>
                             <p>Idioma: ${voice.language} | Duración: ${voice.duration_s.toFixed(1)}s</p>
                             <span class="quality-badge ${qualityClass}">Calidad: ${qualityText} (${voice.quality_score.toFixed(1)}/10)</span>
                         </div>
@@ -465,8 +552,9 @@
             }
         }
 
-        function selectVoice(voiceId, voiceName) {
+        function selectVoice(voiceId, voiceName, provider) {
             selectedVoiceId = voiceId;
+            selectedVoiceProvider = provider;
 
             // Update UI
             document.querySelectorAll('.voice-item').forEach(item => {
@@ -477,13 +565,17 @@
             // Enable synthesis button
             const synthesizeBtn = document.getElementById('synthesizeBtn');
             synthesizeBtn.disabled = false;
-            synthesizeBtn.textContent = `Sintetizar con "${voiceName}"`;
+            const providerName = provider === 'chatterbox-faster' ? 'Faster' : 'Standard';
+            synthesizeBtn.textContent = `Sintetizar con "${voiceName}" (Chatterbox ${providerName})`;
         }
 
         async function enrollVoice() {
             const audioFile = document.getElementById('audioFile').files[0];
             const voiceName = document.getElementById('voiceName').value.trim();
             const language = document.getElementById('voiceLanguage').value;
+            const provider = document.getElementById('voiceProvider').value;
+            const cfgWeight = parseFloat(document.getElementById('cfgWeight').value);
+            const exaggeration = parseFloat(document.getElementById('exaggeration').value);
 
             if (!audioFile) {
                 showAlert('enrollmentAlert', 'Por favor selecciona un archivo de audio', 'error');
@@ -498,13 +590,17 @@
             const enrollBtn = document.getElementById('enrollBtn');
             enrollBtn.disabled = true;
             enrollBtn.textContent = 'Procesando...';
-            showAlert('enrollmentAlert', 'Procesando audio... Esto puede tomar unos segundos.', 'warning');
+            showAlert('enrollmentAlert', 'Procesando audio con Chatterbox... Esto puede tomar unos segundos.', 'warning');
 
             try {
                 const formData = new FormData();
                 formData.append('audio', audioFile);
                 formData.append('name', voiceName);
                 formData.append('language', language);
+                formData.append('provider', provider);
+                // Note: These params are for future use, not currently used in enrollment
+                formData.append('cfg_weight', cfgWeight);
+                formData.append('exaggeration', exaggeration);
 
                 const response = await fetch(`${API_BASE}/voices/enroll`, {
                     method: 'POST',
@@ -518,7 +614,8 @@
 
                 const result = await response.json();
 
-                let message = `Voz "${result.name}" enrollada exitosamente<br>`;
+                const providerName = result.provider === 'chatterbox-faster' ? 'Chatterbox Faster' : 'Chatterbox Standard';
+                let message = `Voz "${result.name}" enrollada exitosamente con ${providerName}<br>`;
                 message += `Calidad: ${result.quality_score.toFixed(1)}/10 | SNR: ${result.snr_db.toFixed(1)} dB`;
 
                 if (result.warnings && result.warnings.length > 0) {
@@ -551,6 +648,8 @@
 
             const text = document.getElementById('synthesisText').value.trim();
             const speed = parseFloat(document.getElementById('speedSlider').value);
+            const cfgWeight = parseFloat(document.getElementById('synthCfgWeight').value);
+            const exaggeration = parseFloat(document.getElementById('synthExaggeration').value);
 
             if (!text) {
                 showAlert('synthesisAlert', 'Por favor ingresa el texto a sintetizar', 'error');
@@ -559,10 +658,11 @@
 
             const synthesizeBtn = document.getElementById('synthesizeBtn');
             synthesizeBtn.disabled = true;
-            synthesizeBtn.textContent = 'Sintetizando...';
-            showAlert('synthesisAlert', 'Generando audio... Esto puede tomar unos segundos.', 'warning');
+            synthesizeBtn.textContent = 'Sintetizando con Chatterbox...';
+            showAlert('synthesisAlert', 'Generando audio con Chatterbox TTS... Esto puede tomar unos segundos.', 'warning');
 
             try {
+                // Use the provider from the selected voice
                 const response = await fetch(`${API_BASE}/voices/synthesize`, {
                     method: 'POST',
                     headers: {
@@ -571,7 +671,12 @@
                     body: JSON.stringify({
                         voice_id: selectedVoiceId,
                         text: text,
-                        speed: speed
+                        speed: speed,
+                        model: selectedVoiceProvider || 'chatterbox',
+                        params: {
+                            cfg_weight: cfgWeight,
+                            exaggeration: exaggeration
+                        }
                     })
                 });
 
@@ -599,8 +704,9 @@
                 showAlert('synthesisAlert', 'Error: ' + error.message, 'error');
             } finally {
                 synthesizeBtn.disabled = false;
-                const voiceName = document.querySelector('.voice-item.selected h3')?.textContent || 'esta voz';
-                synthesizeBtn.textContent = `Sintetizar con "${voiceName}"`;
+                const voiceName = document.querySelector('.voice-item.selected h3')?.textContent.split('[')[0].trim() || 'esta voz';
+                const providerName = selectedVoiceProvider === 'chatterbox-faster' ? 'Faster' : 'Standard';
+                synthesizeBtn.textContent = `Sintetizar con "${voiceName}" (Chatterbox ${providerName})`;
             }
         }
 

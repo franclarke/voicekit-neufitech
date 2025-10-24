@@ -1,22 +1,22 @@
 # VoiceKit Configuration File
-# Central configuration for audio processing, voice cloning, and synthesis
+# Central configuration for audio processing, voice cloning, and synthesis with Chatterbox TTS
 
 # Model configuration
 model:
   device: "cuda"  # "cuda" or "cpu" - automatic fallback to CPU if CUDA unavailable
+  default_provider: "chatterbox"  # Default TTS provider: "chatterbox" or "chatterbox-faster"
 
 # Paths configuration
 paths:
-  checkpoints_dir: "./checkpoints_v2"
   voices_dir: "./data/voices"
   audios_raw_dir: "./data/audios_raw"
   audios_synthesized_dir: "./data/audios_synthesized"
   packs_dir: "./data/packs"
-  se_extractor_model: "checkpoints_v2/base_speakers/ses"  # For SE extraction
+  cache_dir: "./data/cache"  # Cache directory for synthesized audio
 
 # Audio processing configuration
 audio:
-  sample_rate: 24000  # OpenVoice V2 standard sample rate
+  sample_rate: 24000  # Chatterbox standard sample rate
   target_lufs: -23.0  # EBU R128 standard loudness target
   min_snr_db: 15.0    # Minimum acceptable SNR (Signal-to-Noise Ratio)
   vad_aggressiveness: 2  # Voice Activity Detection aggressiveness (0-3, 2=balanced)
@@ -36,50 +36,69 @@ preprocessing:
   # SNR estimation method
   use_wada_snr: false  # Use WADA method (more accurate) vs energy-based (faster)
 
-  # Embedding extraction (Phase 3 - Advanced)
-  embedding_extraction:
-    use_preemphasis: true      # Apply pre-emphasis filter before extraction
-    preemphasis_coef: 0.97     # Pre-emphasis coefficient (0.95-0.97 for speech)
+  # Audio processing for reference samples
+  audio_processing:
     chunk_duration: 15.0       # Chunk size for long audio (seconds)
     chunk_overlap: 2.0         # Overlap between chunks (seconds)
     min_chunk_snr: 10.0        # Minimum SNR for accepting chunks
 
-# Synthesis configuration
+# Synthesis configuration (Chatterbox-specific)
 synthesis:
-  enable_watermark: false  # Audio watermarking (may slightly reduce quality)
-  tau: 0.5                # Default tone conversion strength (0.3-0.7, higher=stronger cloning)
   max_text_length: 3000   # Maximum characters per synthesis request
   default_speed: 1.0      # Default speech rate multiplier (0.5-2.0)
-  chunk_size_ms: 50       # For streaming synthesis (Phase 2+)
+  
+  # Chatterbox-specific parameters
+  chatterbox:
+    default_cfg_weight: 0.5      # Classifier-free guidance weight (0.0-1.0)
+    default_exaggeration: 0.5    # Voice characteristic exaggeration (0.0-1.0)
+    use_faster_by_default: false # Use faster fork by default if available
 
-# Language mapping (ISO codes to MeloTTS codes)
+# Language mapping (Chatterbox uses ISO 639-1 codes)
 languages:
   supported:
     - code: "es-AR"
-      melo_code: "ES"
+      iso_code: "es"
       name: "Spanish (Argentine)"
       default: true
     - code: "es"
-      melo_code: "ES"
-      name: "Spanish (Generic)"
+      iso_code: "es"
+      name: "Spanish"
     - code: "en-US"
-      melo_code: "EN"
+      iso_code: "en"
       name: "English (US)"
     - code: "en"
-      melo_code: "EN"
-      name: "English (Generic)"
+      iso_code: "en"
+      name: "English"
     - code: "fr"
-      melo_code: "FR"
+      iso_code: "fr"
       name: "French"
+    - code: "de"
+      iso_code: "de"
+      name: "German"
+    - code: "it"
+      iso_code: "it"
+      name: "Italian"
+    - code: "pt"
+      iso_code: "pt"
+      name: "Portuguese"
     - code: "zh"
-      melo_code: "ZH"
+      iso_code: "zh"
       name: "Chinese"
-    - code: "jp"
-      melo_code: "JP"
+    - code: "ja"
+      iso_code: "ja"
       name: "Japanese"
-    - code: "kr"
-      melo_code: "KR"
+    - code: "ko"
+      iso_code: "ko"
       name: "Korean"
+    - code: "ru"
+      iso_code: "ru"
+      name: "Russian"
+    - code: "ar"
+      iso_code: "ar"
+      name: "Arabic"
+    - code: "hi"
+      iso_code: "hi"
+      name: "Hindi"
 
 # Logging configuration
 logging:
@@ -89,9 +108,9 @@ logging:
 
 # Quality thresholds (for validation and reporting)
 quality:
-  min_embedding_similarity: 0.80  # Minimum cosine similarity for validation
+  min_audio_quality_score: 7.0    # Minimum quality score for enrollment (0-10)
   target_mos: 3.5                 # Target Mean Opinion Score
-  min_embedding_dimension: 256    # Expected embedding dimension
+  min_reference_duration: 3.0     # Minimum reference audio duration for Chatterbox
 
 # Performance settings (Phase 2+)
 performance:

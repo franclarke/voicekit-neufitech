@@ -1,40 +1,69 @@
-# Core ML
-torch>=2.0.0
-torchaudio>=2.0.0
+# VoiceKit Requirements - Chatterbox Only Version
+# ================================================
+# Clean installation for Chatterbox TTS without OpenVoice dependencies
 
-# OpenVoice V2
-# Note: OpenVoice V2 should be installed from GitHub repo
-# git+https://github.com/myshell-ai/OpenVoice.git
+# Core ML dependencies
+torch==2.5.1+cu121  # CUDA 12.1 support
+torchaudio==2.5.1+cu121
+numpy==1.25.2  # Chatterbox compatibility
+scipy>=1.10.0
+soundfile>=0.12.0
+librosa>=0.10.0
 
 # Audio processing
 librosa>=0.10.0
-soundfile>=0.12.0
+audioread>=3.0.0
 webrtcvad>=2.0.10
 pyloudnorm>=0.1.0
-numpy>=1.24.0
-scipy>=1.10.0
-
-# Denoising (conditional)
 noisereduce>=3.0.0
 
-# CLI
-typer>=0.9.0
-rich>=13.0.0
+# Chatterbox TTS dependencies
+transformers>=4.46.0
+tokenizers>=0.20.0
+safetensors>=0.4.0
+huggingface-hub>=0.25.0
+accelerate>=0.25.0
+datasets>=2.14.0
 
-# API (Phase 2)
-fastapi>=0.104.0
-uvicorn[standard]>=0.24.0
-python-multipart>=0.0.6
+# Chatterbox specific models
+s3tokenizer>=0.2.0
+conformer>=0.3.0
+spacy-pkuseg>=0.0.303
+diffusers>=0.29.0
+einops>=0.8.0
+omegaconf>=2.3.0
 
-# Configuration
-PyYAML>=6.0.0
+# API and web server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.12
+pydantic>=2.5.0
+pydantic-settings>=2.0.0
 
 # Utilities
 python-dotenv>=1.0.0
+tqdm>=4.66.0
+psutil>=5.9.0
+GPUtil>=1.4.0
+click>=8.1.0
 
-# Development dependencies
-pytest>=7.4.0
+# Testing (optional)
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
 pytest-cov>=4.1.0
-black>=23.0.0
-flake8>=6.0.0
-mypy>=1.5.0
+
+# Development (optional)
+black>=24.0.0
+isort>=5.13.0
+flake8>=7.0.0
+mypy>=1.8.0
+
+# Chatterbox Installation Options:
+# =================================
+# Optional: Chatterbox TTS (install manually after base dependencies)
+# pip install chatterbox-tts  # Standard version
+# pip install git+https://github.com/rsxdalv/chatterbox.git@faster  # Faster version
+
+# Note: For Python 3.11, you may need to install PyTorch separately:
+# pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121  # For CUDA
+# pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # For CPU

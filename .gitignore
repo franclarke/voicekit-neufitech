@@ -4,9 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
 develop-eggs/
 dist/
@@ -22,6 +19,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # Virtual environments
 venv/
@@ -39,15 +37,42 @@ env/
 .DS_Store
 Thumbs.db
 
-# Logs
-*.log
-logs/
+# Data files
+data/voices/*
+data/audios_raw/*
+data/audios_synthesized/*
+data/cache/*
+!data/voices/.gitkeep
+!data/audios_raw/.gitkeep
+!data/audios_synthesized/.gitkeep
+!data/cache/.gitkeep
+*.wav
+*.mp3
+*.m4a
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
+# Environment
+.env
+.env.local
+.env.production
+
+# Logs
+logs/
+*.log
+
+# Test files
+test_*.py
+test_*.wav
+test_output/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Model checkpoints (keep structure, ignore files)
+checkpoints_v2/*/*
+!checkpoints_v2/*/.gitkeep
 
 # Model files
 *.pth

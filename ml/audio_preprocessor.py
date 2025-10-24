@@ -491,3 +491,69 @@ def preprocess_audio(file_path: Path, config: AudioConfig) -> ProcessedAudio:
         original_path=file_path,
         warnings=warnings
     )
+
+
+class AudioPreprocessor:
+    """
+    Audio preprocessor for voice enrollment.
+    
+    Provides audio validation, cleaning, and normalization
+    optimized for voice cloning with Chatterbox TTS.
+    """
+    
+    def __init__(self, config: Optional[AudioConfig] = None):
+        """
+        Initialize audio preprocessor.
+        
+        Args:
+            config: Audio configuration (uses defaults if None)
+        """
+        self.config = config or AudioConfig()
+        logger.info(f"AudioPreprocessor initialized (target_sr: {self.config.sample_rate}Hz)")
+    
+    def process_for_enrollment(
+        self,
+        audio: np.ndarray,
+        sample_rate: int,
+        target_sample_rate: int = 24000
+    ) -> Tuple[np.ndarray, 'ProcessedAudio']:
+        """
+        Process audio for voice enrollment.
+        
+        Args:
+            audio: Input audio array
+            sample_rate: Sample rate of input audio
+            target_sample_rate: Target sample rate for output
+            
+        Returns:
+            Tuple of (processed audio, metrics)
+        """
+        # Save to temp file for processing
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+            sf.write(tmp.name, audio, sample_rate)
+            tmp_path = Path(tmp.name)
+        
+        try:
+            # Process audio
+            result = preprocess_audio(tmp_path, self.config)
+            
+            # Resample if needed
+            if result.sample_rate != target_sample_rate:
+                processed_audio = librosa.resample(
+                    result.audio,
+                    orig_sr=result.sample_rate,
+                    target_sr=target_sample_rate
+                )
+            else:
+                processed_audio = result.audio
+            
+            # Create updated metrics
+            from dataclasses import replace
+            metrics = replace(result, audio=processed_audio, sample_rate=target_sample_rate)
+            
+            return processed_audio, metrics
+            
+        finally:
+            # Clean up temp file
+            tmp_path.unlink(missing_ok=True)
