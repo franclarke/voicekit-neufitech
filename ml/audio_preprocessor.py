@@ -310,14 +310,14 @@ def normalize_loudness(audio: np.ndarray, sample_rate: int, target_lufs: float =
     """
     # Minimum audio length required by pyloudnorm (0.4 seconds by default)
     min_length = int(0.4 * sample_rate)
-    
+
     if len(audio) < min_length:
         logger.warning(f"Audio too short for loudness normalization ({len(audio)/sample_rate:.2f}s < 0.4s), using simple peak normalization")
-        # Fallback to simple peak normalization
+        # Fallback to simple peak normalization to -3 dB
         peak = np.abs(audio).max()
         if peak > 0:
-            # Normalize to -3 dB (approximately -23 LUFS equivalent)
-            target_peak = 10 ** ((target_lufs + 3) / 20)
+            # Normalize peak to -3 dB (0.708 linear amplitude)
+            target_peak = 10 ** (-3 / 20)  # -3 dB in linear scale
             audio_normalized = audio * (target_peak / peak)
         else:
             audio_normalized = audio
@@ -341,7 +341,8 @@ def denoise_if_needed(
     audio: np.ndarray,
     sample_rate: int,
     snr_threshold: float = 15.0,
-    prop_decrease: float = 0.5
+    prop_decrease: float = 0.5,
+    use_wada: bool = False
 ) -> Tuple[np.ndarray, bool]:
     """
     Apply adaptive denoising based on SNR level.
@@ -356,11 +357,12 @@ def denoise_if_needed(
         sample_rate: Sample rate
         snr_threshold: SNR threshold for applying denoise (default: 15.0)
         prop_decrease: Base noise reduction strength (overridden by adaptive logic)
+        use_wada: Use WADA SNR estimation method (default: False)
 
     Returns:
         Tuple of (denoised audio, was_denoised)
     """
-    snr = estimate_snr(audio)
+    snr = estimate_snr(audio, use_wada=use_wada, sample_rate=sample_rate)
 
     if snr < snr_threshold:
         # Adaptive denoising strength based on SNR
@@ -426,7 +428,7 @@ def preprocess_audio(file_path: Path, config: AudioConfig) -> ProcessedAudio:
     audio_voiced = apply_vad(audio, sr, config.vad_aggressiveness)
 
     # 4. Estimate SNR (pre-denoise)
-    snr_db = estimate_snr(audio_voiced)
+    snr_db = estimate_snr(audio_voiced, use_wada=config.use_wada_snr, sample_rate=sr)
 
     # 5. Denoise if needed
     if config.denoise:
@@ -434,7 +436,8 @@ def preprocess_audio(file_path: Path, config: AudioConfig) -> ProcessedAudio:
             audio_voiced,
             sr,
             config.min_snr_db,
-            config.denoise_prop_decrease
+            config.denoise_prop_decrease,
+            config.use_wada_snr
         )
         if was_denoised:
             warnings.append(f"Low SNR detected ({snr_db:.1f} dB), applied denoising")
@@ -471,7 +474,7 @@ def preprocess_audio(file_path: Path, config: AudioConfig) -> ProcessedAudio:
         )
 
     # 9. Re-estimate SNR on final audio
-    final_snr = estimate_snr(audio_normalized)
+    final_snr = estimate_snr(audio_normalized, use_wada=config.use_wada_snr, sample_rate=sr)
 
     if final_snr < config.min_snr_db:
         warnings.append(
